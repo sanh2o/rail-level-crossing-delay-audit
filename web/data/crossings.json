@@ -1,0 +1,201 @@
+{
+  "crossings": [
+    {
+      "currency": "INR",
+      "fatalities_per_10yr": 4.2,
+      "fuel_usd_l": 1.24,
+      "gate_down_sec": 240,
+      "id": "mumbai-suburban",
+      "lanes": 2,
+      "name": "Mumbai / Thane Suburban Phatak",
+      "note": "High-frequency EMU corridor: TVU exceeds 3.9M, creating severe suburban spillback and pedestrian trespass risk.",
+      "region": "India (CR / WR)",
+      "road_veh_per_day": 28000,
+      "rob_capex_m_usd": 11.5,
+      "spine": {
+        "electrified_pct": 78.8,
+        "freight_rail_km": 133994.9,
+        "lx_count": 0,
+        "lx_crashes": 0,
+        "total_rail_km": 146116.5
+      },
+      "trains_per_day": 140,
+      "vot_usd_hr": 3.2,
+      "vsl_m_usd": 0.45
+    },
+    {
+      "currency": "INR",
+      "fatalities_per_10yr": 3.1,
+      "fuel_usd_l": 1.15,
+      "gate_down_sec": 300,
+      "id": "delhi-ncr-trunk",
+      "lanes": 4,
+      "name": "Delhi-NCR Trunk NH Crossing",
+      "note": "Mixed freight + Rajdhani/Express trunk route with 5-min gate closures and heavy diesel truck idling.",
+      "region": "India (NR)",
+      "road_veh_per_day": 36000,
+      "rob_capex_m_usd": 14.0,
+      "spine": {
+        "electrified_pct": 78.8,
+        "freight_rail_km": 133994.9,
+        "lx_count": 0,
+        "lx_crashes": 0,
+        "total_rail_km": 146116.5
+      },
+      "trains_per_day": 95,
+      "vot_usd_hr": 3.0,
+      "vsl_m_usd": 0.45
+    },
+    {
+      "currency": "INR",
+      "fatalities_per_10yr": 3.4,
+      "fuel_usd_l": 1.22,
+      "gate_down_sec": 225,
+      "id": "kolkata-suburban",
+      "lanes": 2,
+      "name": "Kolkata Eastern Suburban Gate",
+      "note": "Dense arterial crossing inside narrow rights-of-way where full ROB land acquisition dominates CapEx.",
+      "region": "India (ER)",
+      "road_veh_per_day": 21000,
+      "rob_capex_m_usd": 9.8,
+      "spine": {
+        "electrified_pct": 78.8,
+        "freight_rail_km": 133994.9,
+        "lx_count": 0,
+        "lx_crashes": 0,
+        "total_rail_km": 146116.5
+      },
+      "trains_per_day": 115,
+      "vot_usd_hr": 2.6,
+      "vsl_m_usd": 0.45
+    },
+    {
+      "currency": "USD",
+      "fatalities_per_10yr": 1.8,
+      "fuel_usd_l": 0.98,
+      "gate_down_sec": 285,
+      "id": "chicago-freight-metra",
+      "lanes": 4,
+      "name": "Chicago Freight + Metra Crossing",
+      "note": "3,425 OSM level crossings inside MargaGrid Chicago spine (39,517 crashes in LX-containing H3 cells). Long 2.5 km freight consists stall arterials.",
+      "region": "USA (Chicago)",
+      "road_veh_per_day": 26000,
+      "rob_capex_m_usd": 38.0,
+      "spine": {
+        "electrified_pct": 12.7,
+        "freight_rail_km": 4513.6,
+        "lx_count": 3425,
+        "lx_crashes": 39517,
+        "total_rail_km": 5000.6
+      },
+      "trains_per_day": 68,
+      "vot_usd_hr": 22.0,
+      "vsl_m_usd": 12.5
+    },
+    {
+      "currency": "USD",
+      "fatalities_per_10yr": 1.1,
+      "fuel_usd_l": 1.18,
+      "gate_down_sec": 165,
+      "id": "toronto-go",
+      "lanes": 4,
+      "name": "Toronto GO Transit Corridor Crossing",
+      "note": "752 OSM level crossings (834 crashes in LX-containing H3 cells). Frequent shorter commuter trains compress headway slack.",
+      "region": "Canada (Toronto)",
+      "road_veh_per_day": 29000,
+      "rob_capex_m_usd": 45.0,
+      "spine": {
+        "electrified_pct": 24.2,
+        "freight_rail_km": 1672.4,
+        "lx_count": 752,
+        "lx_crashes": 834,
+        "total_rail_km": 2281.7
+      },
+      "trains_per_day": 84,
+      "vot_usd_hr": 20.5,
+      "vsl_m_usd": 8.5
+    },
+    {
+      "currency": "USD",
+      "fatalities_per_10yr": 0.8,
+      "fuel_usd_l": 1.38,
+      "gate_down_sec": 420,
+      "id": "vancouver-port-spur",
+      "lanes": 2,
+      "name": "Vancouver Port-Spur Crossing",
+      "note": "886 OSM level crossings across the Metro Vancouver rail spine. Slow container/grain drags keep gates down 7+ min per event.",
+      "region": "Canada (Lower Mainland)",
+      "road_veh_per_day": 19500,
+      "rob_capex_m_usd": 34.0,
+      "spine": {
+        "electrified_pct": 13.5,
+        "freight_rail_km": 1211.2,
+        "lx_count": 886,
+        "lx_crashes": 0,
+        "total_rail_km": 1446.8
+      },
+      "trains_per_day": 32,
+      "vot_usd_hr": 21.0,
+      "vsl_m_usd": 8.5
+    }
+  ],
+  "source": "MargaGrid Gate G5 multimodal spines & Chicago/Toronto/NYC/London snapped crash ledger (benchmarks.json)",
+  "spine_summary": [
+    {
+      "electrified_pct": 12.7,
+      "freight_rail_km": 4513.6,
+      "lx_count": 3425,
+      "lx_crashes": 39517,
+      "region_id": "chicago",
+      "total_rail_km": 5000.6
+    },
+    {
+      "electrified_pct": 64.1,
+      "freight_rail_km": 2692.2,
+      "lx_count": 1525,
+      "lx_crashes": 8961,
+      "region_id": "new_york",
+      "total_rail_km": 4335.8
+    },
+    {
+      "electrified_pct": 13.5,
+      "freight_rail_km": 1211.2,
+      "lx_count": 886,
+      "lx_crashes": 0,
+      "region_id": "vancouver",
+      "total_rail_km": 1446.8
+    },
+    {
+      "electrified_pct": 24.2,
+      "freight_rail_km": 1672.4,
+      "lx_count": 752,
+      "lx_crashes": 834,
+      "region_id": "toronto",
+      "total_rail_km": 2281.7
+    },
+    {
+      "electrified_pct": 90.6,
+      "freight_rail_km": 2937.1,
+      "lx_count": 179,
+      "lx_crashes": 3149,
+      "region_id": "greater_london",
+      "total_rail_km": 4126.9
+    },
+    {
+      "electrified_pct": 69.2,
+      "freight_rail_km": 51.2,
+      "lx_count": 56,
+      "lx_crashes": 0,
+      "region_id": "singapore",
+      "total_rail_km": 1105.0
+    },
+    {
+      "electrified_pct": 78.8,
+      "freight_rail_km": 133994.9,
+      "lx_count": 0,
+      "lx_crashes": 0,
+      "region_id": "india_national",
+      "total_rail_km": 146116.5
+    }
+  ]
+}

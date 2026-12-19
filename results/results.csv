@@ -1,0 +1,7 @@
+id,name,tvu,gate_down_sec,max_queue_m,daily_veh_hr,annual_co2_t,annual_loss_usd,annual_loss_inr_cr,payback_yr,bcr_30yr
+mumbai-suburban,"Mumbai / Thane Suburban Phatak",3920000,240,337.0,852.2,666.3,1531464,12.94,7.51,1.83
+delhi-ncr-trunk,"Delhi-NCR Trunk NH Crossing",3420000,300,270.8,913.5,714.2,1484823,12.55,9.43,1.46
+kolkata-suburban,"Kolkata Eastern Suburban Gate",2415000,225,237.0,387.7,303.1,676281,5.71,14.49,0.95
+chicago-freight-metra,"Chicago Freight + Metra Crossing",1768000,285,185.8,385.0,301.0,5465856,46.19,6.95,1.98
+toronto-go,"Toronto GO Transit Corridor Crossing",2436000,165,120.0,183.1,143.2,2376208,20.08,18.94,0.73
+vancouver-port-spur,"Vancouver Port-Spur Crossing",624000,420,410.8,337.5,263.9,3419802,28.90,9.94,1.38

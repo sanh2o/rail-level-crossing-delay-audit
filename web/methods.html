@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Methods &amp; Sources · Railway Level-Crossing Delay Audit</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Methodology &amp; Provenance</div>
+      <h1>D/D/1 shockwave queue equations &amp; MargaGrid data</h1>
+      <p class="lede">Combines empirical OSM rail/crossing counts and snapped crash metrics from MargaGrid Gate G5 with deterministic queueing economics.</p>
+    </section>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Equations</h2></div>
+      <ul>
+        <li><code>TVU = trainsPerDay × roadVehPerDay</code> (Indian Railways grade-separation benchmark: ≥100,000 TVU)</li>
+        <li><code>t_clear = (q · r) / (s − q)</code> where <code>q</code> is active-hour arrival flow and <code>s = 1,800 veh/h/lane</code></li>
+        <li><code>delay_per_closure = 0.5 · q · r · (r + t_clear)</code> (D/D/1 triangle area, veh-s)</li>
+        <li><code>payback_yr = ROB_CapEx / (delayCost + idlingFuelCost + crashRiskCost)</code></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Reproduce locally</h2></div>
+      <pre><code>node --test tests/model.test.mjs
+node scripts/results.mjs
+python3 scripts/qa_domain.py</code></pre>
+      <p class="note">Parent project: <a href="https://github.com/sanh2o/margagrid">MargaGrid</a> · License: MIT.</p>
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { renderChrome } from './js/kit.js';
+    renderChrome({
+      brandMain: 'Level-Crossing Tax',
+      brandSub: 'MargaGrid',
+      repo: 'https://github.com/sanh2o/rail-level-crossing-delay-audit',
+      tabs: [['home', 'index.html', 'Crossings'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'meth',
+      footerHtml: '<span>MargaGrid Gate G5 multimodal baseline</span><span>MIT License</span>',
+    });
+  </script>
+</body>
+</html>

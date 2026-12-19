@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Railway Level-Crossing Gate-Down Tax &amp; ROB Payback</title>
+  <meta name="description" content="MargaGrid multimodal rail densities across India, Chicago, Toronto, and Vancouver paired with D/D/1 shockwave queues, idling fuel/CO2, crash-risk cost, and Road Over Bridge payback.">
+  <meta property="og:title" content="Railway Level-Crossing Gate-Down Tax &amp; ROB Payback">
+  <meta property="og:image" content="og-card.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Rail Crossings · D/D/1 Shockwave Queues · MargaGrid G5</div>
+      <h1>What one busy phatak burns in idling fuel &amp; lost hours</h1>
+      <p class="lede">Across six real-world corridor archetypes—anchored to MargaGrid’s multimodal rail spines (146k km India, 3,425 Chicago crossings / 39,517 LX-cell crashes, 752 Toronto, 886 Vancouver)—a single un-separated gate closure turns minutes of steel into hours of stalled traffic and multi-million-dollar ROB justifications.</p>
+    </section>
+
+    <div class="kpis" id="hero-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Road Over Bridge (ROB) payback years across 6 corridors</h2>
+        <span class="note">CapEx ÷ annual delay + idling fuel + crash-risk social cost</span>
+      </div>
+      <div id="chart-payback"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>MargaGrid OSM level-crossing counts across global metro spines</h2>
+        <span class="note">Chicago leads the metro pack with 3,425 crossings &amp; 39,517 nearby crashes</span>
+      </div>
+      <div id="chart-spines"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Corridor ledger</h2><a class="note" href="calculator.html">Open D/D/1 queue simulator →</a></div>
+      <div class="tw"><table id="tbl-lx"></table></div>
+    </div>
+
+    <div class="callout">
+      <b>Why delay explodes quadratically with gate-down time:</b> Doubling a closure from 2.5 minutes to 5 minutes does not double vehicle-hours lost—it <b>quadruples</b> them because both queue height and clearance wave duration double. That is why long North American freight drags and high-frequency Indian suburban EMUs trigger rapid grade-separation payback.
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, hBars, clear } from './js/kit.js';
+    import { portfolioSummary } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'Level-Crossing Tax',
+      brandSub: 'MargaGrid',
+      repo: 'https://github.com/sanh2o/rail-level-crossing-delay-audit',
+      tabs: [['home', 'index.html', 'Crossings'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'home',
+      footerHtml: '<span>Data: MargaGrid Gate G5 multimodal spines &amp; crash ledger</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/crossings.json')).json();
+    const sum = portfolioSummary(data.crossings);
+
+    document.getElementById('hero-kpis').innerHTML = `
+      <div class="kpi"><span class="k">Combined annual loss (6 gates)</span><b>$${fmt.n(sum.totalLossM, 1)}M</b><span class="s">Delay + idling fuel + crash risk</span></div>
+      <div class="kpi"><span class="k">Fastest ROB payback</span><b>${fmt.n(sum.fastest.paybackYears, 1)} yr</b><span class="s">${sum.fastest.name.split(' ')[0]} (BCR ${fmt.n(sum.fastest.bcr30, 1)}×)</span></div>
+      <div class="kpi"><span class="k">Peak idling CO₂</span><b>${fmt.n(sum.totalCo2T, 0)} t/yr</b><span class="s">Across 6 single crossings</span></div>
+      <div class="kpi"><span class="k">Chicago LX-cell crashes</span><b>39,517</b><span class="s">MargaGrid G5 · 3,425 OSM crossings</span></div>
+    `;
+
+    const pbRows = [...sum.evals].sort((a, b) => a.paybackYears - b.paybackYears)
+      .map((e) => [e.name.replace(' Crossing', '').replace(' Gate', ''), e.paybackYears, e.paybackYears < 8 ? COL.sage : e.paybackYears < 14 ? COL.ochre : COL.terra,
+        `<b>${e.name}</b><br>TVU: ${fmt.n(e.tvu)} · Annual loss: $${fmt.n(e.totalAnnualLossUsd / 1e6, 2)}M (₹${fmt.n(e.annualLossInrCr, 1)} cr)<br>30-yr BCR: ${fmt.n(e.bcr30, 1)}×`]);
+    hBars(clear(document.getElementById('chart-payback')), pbRows, { W: 640, left: 215, unit: (v) => `${fmt.n(v, 1)} yr` });
+
+    const spRows = data.spine_summary.filter((s) => s.lx_count > 0).sort((a, b) => b.lx_count - a.lx_count)
+      .map((s) => [s.region_id.replace('_', ' '), s.lx_count, s.lx_crashes > 10000 ? COL.terra : COL.teal,
+        `<b>${s.region_id}</b><br>Rail: ${fmt.n(s.total_rail_km, 0)} km · Electrified: ${s.electrified_pct}%<br>Crashes in LX H3 cells: ${fmt.n(s.lx_crashes)}`]);
+    hBars(clear(document.getElementById('chart-spines')), spRows, { W: 640, left: 150, unit: (v) => `${fmt.n(v)} LX` });
+
+    document.getElementById('tbl-lx').innerHTML = `<thead><tr>
+      <th>Crossing Archetype</th><th class="num">TVU</th><th class="num">Gate-down</th><th class="num">Peak queue</th><th class="num">Annual loss</th><th class="num">ROB payback</th>
+    </tr></thead><tbody>${sum.evals.map((e) => `<tr>
+      <td><a href="calculator.html?id=${e.id}"><b>${e.name}</b></a></td>
+      <td class="num">${fmt.n(e.tvu)}</td>
+      <td class="num">${e.gateDownSec} s</td>
+      <td class="num">${fmt.n(e.maxQueueM, 0)} m</td>
+      <td class="num">$${fmt.n(e.totalAnnualLossUsd / 1e6, 2)}M</td>
+      <td class="num">${fmt.n(e.paybackYears, 1)} yr</td>
+    </tr>`).join('')}</tbody>`;
+  </script>
+</body>
+</html>

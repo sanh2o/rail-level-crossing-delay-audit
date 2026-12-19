@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>D/D/1 Queue &amp; ROB Payback Calculator · Level-Crossing Tax</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Interactive D/D/1 Shockwave Queue &amp; ROB Payback</div>
+      <h1>Sweep trains/day, gate-down time &amp; ROB CapEx</h1>
+      <p class="lede">Inspect the cumulative vehicle arrival-departure triangle behind every gate closure and see when grade separation pays for itself.</p>
+    </section>
+
+    <div class="controls">
+      <label class="ctl">Corridor archetype
+        <select id="sel-c"></select>
+      </label>
+      <label class="ctl">Trains / day: <b id="lbl-tr"></b>
+        <input id="rng-tr" type="range" min="0" max="200" step="5" value="140">
+      </label>
+      <label class="ctl">Gate-down time (s): <b id="lbl-gd"></b>
+        <input id="rng-gd" type="range" min="0" max="600" step="15" value="240">
+      </label>
+      <label class="ctl">Road vehicles / day: <b id="lbl-rv"></b>
+        <input id="rng-rv" type="range" min="2000" max="60000" step="2000" value="28000">
+      </label>
+      <label class="ctl">ROB CapEx ($M): <b id="lbl-cx"></b>
+        <input id="rng-cx" type="range" min="4" max="80" step="2" value="12">
+      </label>
+    </div>
+
+    <div class="kpis" id="calc-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>D/D/1 cumulative arrival-departure triangle (single closure)</h2>
+        <span class="note">Shaded area = vehicle-seconds delayed per train pass</span>
+      </div>
+      <div id="chart-tri"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>ROB payback years vs. trains per day</h2>
+        <span class="note">Holding road volume, closure time &amp; CapEx constant</span>
+      </div>
+      <div id="chart-sens"></div>
+    </div>
+
+    <div class="callout" id="lx-note"></div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, svg, text, scale, clear } from './js/kit.js';
+    import { evaluateCrossing } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'Level-Crossing Tax',
+      brandSub: 'MargaGrid',
+      repo: 'https://github.com/sanh2o/rail-level-crossing-delay-audit',
+      tabs: [['home', 'index.html', 'Crossings'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'calc',
+      footerHtml: '<span>Data: MargaGrid Gate G5 multimodal spines &amp; crash ledger</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/crossings.json')).json();
+    const selC = document.getElementById('sel-c');
+    data.crossings.forEach((c) => {
+      const o = document.createElement('option');
+      o.value = c.id;
+      o.textContent = `${c.name} (${c.region})`;
+      selC.appendChild(o);
+    });
+    const rTr = document.getElementById('rng-tr');
+    const rGd = document.getElementById('rng-gd');
+    const rRv = document.getElementById('rng-rv');
+    const rCx = document.getElementById('rng-cx');
+
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('id') && data.crossings.some((c) => c.id === qs.get('id'))) selC.value = qs.get('id');
+
+    selC.addEventListener('change', () => {
+      const c = data.crossings.find((x) => x.id === selC.value);
+      if (c) { rTr.value = c.trains_per_day; rGd.value = c.gate_down_sec; rRv.value = c.road_veh_per_day; rCx.value = Math.round(c.rob_capex_m_usd); render(); }
+    });
+
+    function render() {
+      const c = data.crossings.find((x) => x.id === selC.value) || data.crossings[0];
+      const params = { trainsPerDay: +rTr.value, gateDownSec: +rGd.value, roadVehPerDay: +rRv.value, robCapexM: +rCx.value };
+      document.getElementById('lbl-tr').textContent = `${params.trainsPerDay}`;
+      document.getElementById('lbl-gd').textContent = `${params.gateDownSec} s`;
+      document.getElementById('lbl-rv').textContent = fmt.n(params.roadVehPerDay);
+      document.getElementById('lbl-cx').textContent = `$${params.robCapexM}M`;
+      history.replaceState(null, '', `?${new URLSearchParams({ id: c.id, tr: params.trainsPerDay, gd: params.gateDownSec }).toString()}`);
+
+      const e = evaluateCrossing(c, params);
+      document.getElementById('calc-kpis').innerHTML = `
+        <div class="kpi"><span class="k">Annual economic loss</span><b>$${fmt.n(e.totalAnnualLossUsd / 1e6, 2)}M</b><span class="s">≈ ₹${fmt.n(e.annualLossInrCr, 1)} cr/yr</span></div>
+        <div class="kpi"><span class="k">ROB payback</span><b>${isFinite(e.paybackYears) ? `${fmt.n(e.paybackYears, 1)} yr` : '∞'}</b><span class="s">30-yr BCR: ${fmt.n(e.bcr30, 1)}×</span></div>
+        <div class="kpi"><span class="k">Max queue spillback</span><b>${fmt.n(e.maxQueueM, 0)} m</b><span class="s">${fmt.n(e.maxQueueVeh, 0)} veh · clears in ${fmt.n(e.clearanceSec, 0)} s</span></div>
+        <div class="kpi"><span class="k">TVU / Idling CO₂</span><b>${fmt.n(e.tvu / 1e6, 2)}M</b><span class="s">${fmt.n(e.annualCo2Tonnes, 0)} t CO₂/yr</span></div>
+      `;
+
+      // D/D/1 triangle SVG
+      const th = clear(document.getElementById('chart-tri'));
+      const W = 680, H = 220, L = 56, R = 24, T = 20, B = 36;
+      const ts = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, th);
+      const tMax = Math.max(60, e.totalBlockedSec * 1.18);
+      const vMax = Math.max(10, e.qVehSec * tMax * 1.05);
+      const sx = scale(0, tMax, L, W - R);
+      const sy = scale(0, vMax, H - B, T);
+      const r = e.gateDownSec, tb = e.totalBlockedSec;
+      const vEnd = e.qVehSec * tb;
+
+      svg('polygon', { points: `${sx(0)},${sy(0)} ${sx(r)},${sy(0)} ${sx(tb)},${sy(vEnd)}`, fill: COL.terraS, opacity: 0.9 }, ts);
+      svg('line', { x1: sx(0), y1: sy(0), x2: sx(tMax), y2: sy(e.qVehSec * tMax), stroke: COL.teal, 'stroke-width': 2.4 }, ts);
+      svg('polyline', { fill: 'none', stroke: COL.terra, 'stroke-width': 2.4, points: `${sx(0)},${sy(0)} ${sx(r)},${sy(0)} ${sx(tb)},${sy(vEnd)}` }, ts);
+      text(ts, sx(r / 2), H - B + 16, `Gate down (${Math.round(r)} s)`, { 'text-anchor': 'middle', class: 'lbl' });
+      text(ts, sx(tb), sy(vEnd) - 8, `Clears @ ${Math.round(tb)} s`, { 'text-anchor': 'middle', class: 'lbl', fill: COL.terra, 'font-weight': 600 });
+      text(ts, L - 8, sy(vMax) + 4, `${Math.round(vMax)}`, { 'text-anchor': 'end', class: 'lbl' });
+      text(ts, L - 8, sy(0) + 4, '0', { 'text-anchor': 'end', class: 'lbl' });
+
+      // Sensitivity curve: payback vs trains/day
+      const sh = clear(document.getElementById('chart-sens'));
+      const ss = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, sh);
+      const sxs = scale(10, 200, L, W - R);
+      const sys = scale(0, 35, H - B, T);
+      [0, 10, 20, 30].forEach((v) => {
+        svg('line', { x1: L, x2: W - R, y1: sys(v), y2: sys(v), stroke: v === 10 ? COL.sage : COL.line, 'stroke-dasharray': v === 10 ? '4 4' : null }, ss);
+        text(ss, L - 8, sys(v) + 4, `${v} yr`, { 'text-anchor': 'end', class: 'lbl' });
+      });
+      const pts = [];
+      for (let tr = 10; tr <= 200; tr += 10) {
+        const pb = evaluateCrossing(c, { ...params, trainsPerDay: tr }).paybackYears;
+        pts.push(`${sxs(tr)},${sys(Math.min(35, pb))}`);
+      }
+      svg('polyline', { fill: 'none', stroke: COL.indigo, 'stroke-width': 2.5, points: pts.join(' ') }, ss);
+      if (params.trainsPerDay >= 10) {
+        svg('circle', { cx: sxs(params.trainsPerDay), cy: sys(Math.min(35, e.paybackYears)), r: 5.5, fill: COL.terra, stroke: '#fff', 'stroke-width': 1.5 }, ss);
+      }
+      [20, 60, 100, 140, 180].forEach((v) => text(ss, sxs(v), H - 12, `${v}/d`, { 'text-anchor': 'middle', class: 'lbl' }));
+
+      document.getElementById('lx-note').innerHTML = `<b>${c.name} (${c.region}):</b> ${c.note} ${e.robWarrantedIR ? '<b>Exceeds 100,000 TVU</b> grade-separation threshold.' : 'Below 100,000 TVU threshold.'}`;
+    }
+
+    [rTr, rGd, rRv, rCx].forEach((el) => el.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>
